@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Disney Emoji Quiz</title>
+<style>
+    * {
+        box-sizing: border-box;
+        font-family: Arial, Helvetica, sans-serif;
+    }
+    body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: linear-gradient(135deg, #4facfe, #7b2ff7);
+    }
+    .game {
+        background: white;
+        width: 90%;
+        max-width: 500px;
+        padding: 30px;
+        border-radius: 20px;
+        text-align: center;
+        box-shadow: 0 15px 35px rgba(0,0,0,.25);
+    }
+    h1 {
+        margin-top: 0;
+        color: #333;
+    }
+    .counter {
+        color: #777;
+        margin-bottom: 15px;
+    }
+    .emoji {
+        font-size: 55px;
+        min-height: 90px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        letter-spacing: 8px;
+        margin: 20px;
+    }
+    input {
+        width: 100%;
+        padding: 14px;
+        font-size: 18px;
+        border-radius: 12px;
+        border: 2px solid #ddd;
+        text-align: center;
+    }
+    input:focus {
+        outline: none;
+        border-color: #7b2ff7;
+    }
+    button {
+        width: 100%;
+        margin-top: 15px;
+        padding: 14px;
+        border: none;
+        border-radius: 12px;
+        font-size: 18px;
+        cursor: pointer;
+        background: #7b2ff7;
+        color: white;
+    }
+    button:hover {
+        opacity: .9;
+    }
+    .message {
+        margin-top: 20px;
+        font-size: 18px;
+        font-weight: bold;
+        min-height: 25px;
+    }
+    .correct {
+        color: green;
+    }
+    .wrong {
+        color: red;
+    }
+    .hidden {
+        display: none;
+    }
+</style>
+</head>
+<body>
+<div class="game">
+<h1> Disney Emoji Quiz</h1>
+<div class="counter" id="counter"></div>
+<div class="emoji" id="emoji"></div>
+<input 
+    id="guess"
+    type="text"
+    placeholder="Guess the Disney movie"
+    autocomplete="off">
+<button id="submit">Submit Guess</button>
+<button id="next" class="hidden">Next Movie </button>
+<div id="message" class="message"></div>
+</div>
+<script>
+const movies = [
+    {
+        emoji:"&#x1F981; &#x1F451; &#x1F305;",
+        answer:"The Lion King"
+    },
+    {
+        emoji:"&#x1F339; &#x1F478; &#x1F43B;",
+        answer:"Beauty and the Beast"
+    },
+    {
+        emoji:"&#x1F920; &#x1F9F8; &#x1F680;",
+        answer:"Toy Story"
+    },
+    {
+        emoji:"&#x1F925; &#x1FAB5; &#x2B50;",
+        answer:"Pinocchio"
+    },
+    {
+        emoji:"&#x1F9DE; &#x1FA94; &#x1F54C;",
+        answer:"Aladdin"
+    },
+    {
+        emoji:"&#x1F420; &#x1F30A; &#x1F50D;",
+        answer:"Finding Nemo"
+    },
+    {
+        emoji:"&#x2744;&#xFE0F; &#x1F9CA; &#x2603;&#xFE0F;",
+        answer:"Frozen"
+    },
+    {
+        emoji:"&#x1F30A; &#x26F5; &#x1F33A;",
+        answer:"Moana"
+    },
+    {
+        emoji:"&#x1F9DC;&#x200D;&#x2640;&#xFE0F; &#x1F41A; &#x1F30A;",
+        answer:"The Little Mermaid"
+    },
+    {
+        emoji:"&#x1F480; &#x1F3B8; &#x1F33C;",
+        answer:"Coco"
+    }
+];
+let gameMovies = [];
+let current = 0;
+let score = 0;
+const emoji = document.getElementById("emoji");
+const guess = document.getElementById("guess");
+const submit = document.getElementById("submit");
+const next = document.getElementById("next");
+const message = document.getElementById("message");
+const counter = document.getElementById("counter");
+// Shuffle movies
+function shuffle(array){
+    return array.sort(()=>Math.random()-0.5);
+}
+function loadMovie(){
+    if(current >= gameMovies.length){
+        finishGame();
+        return;
+    }
+    counter.innerHTML =
+    `Movie ${current + 1} of ${gameMovies.length}`;
+    emoji.innerHTML = gameMovies[current].emoji;
+    guess.value="";
+    guess.disabled=false;
+    message.innerHTML="";
+    message.className="message";
+    submit.classList.remove("hidden");
+    next.classList.add("hidden");
+    guess.focus();
+}
+function checkAnswer(){
+    let userAnswer = guess.value
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g,"");
+    let correctAnswer = gameMovies[current].answer
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g,"");
+    if(userAnswer === correctAnswer){
+        score++;
+        message.innerHTML =
+        " Correct!";
+        message.className="message correct";
+        guess.disabled=true;
+        submit.classList.add("hidden");
+        next.classList.remove("hidden");
+    } else {
+        message.innerHTML =
+        " Try again!";
+        message.className="message wrong";
+    }
+}
+function finishGame(){
+    document.querySelector(".game").innerHTML = `
+        <h1> Quiz Complete!</h1>
+        <h2>You scored ${score} / ${gameMovies.length}</h2>
+        <p>Want to play again?</p>
+        <button onclick="location.reload()">
+        Restart Quiz
+        </button>
+    `;
+}
+submit.onclick = checkAnswer;
+next.onclick = function(){
+    current++;
+    loadMovie();
+};
+guess.addEventListener("keypress", function(e){
+    if(e.key==="Enter"){
+        checkAnswer();
+    }
+});
+gameMovies = shuffle([...movies]);
+loadMovie();
+</script>
+</body>
+</html>
+
+
